@@ -102,9 +102,15 @@ def as_list(item: Optional[Item], n: Optional[int] = None) -> tuple:
     return item.value
 
 
+def _scalar(item: Item):
+    if isinstance(item.value, tuple) and item.fmt != "L":
+        raise FormatError(f"array {item.fmt} items are not supported (MVP)")
+    return item.value
+
+
 def as_int(item: Item) -> int:
     if item.fmt in INT_FMTS:
-        return item.value
+        return _scalar(item)
     if item.fmt == "B" and len(item.value) == 1:  # ACK-style single byte
         return item.value[0]
     raise FormatError(f"expected integer item, got {item.fmt}")
@@ -112,7 +118,7 @@ def as_int(item: Item) -> int:
 
 def as_float(item: Item) -> float:
     if item.fmt in FLOAT_FMTS or item.fmt in INT_FMTS:
-        return float(item.value)
+        return float(_scalar(item))
     raise FormatError(f"expected numeric item, got {item.fmt}")
 
 
@@ -124,7 +130,7 @@ def as_str(item: Item) -> str:
 
 def as_bool(item: Item) -> bool:
     if item.fmt == "BOOLEAN":
-        return item.value
+        return bool(_scalar(item))
     if item.fmt == "B" and len(item.value) == 1:
         return bool(item.value[0])
     raise FormatError(f"expected boolean item, got {item.fmt}")

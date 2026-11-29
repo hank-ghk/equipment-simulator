@@ -7,7 +7,7 @@ plane, tests) runs today against an in-memory `FakeAdapter`. The real HSMS trans
 ## Quick start
 
 ```bash
-pip install -e ".[dev]"            # core + tests (no secsgem needed)
+pip install -e ".[dev]"            # core + tests (no secsgem needed; Python 3.9+)
 pytest -q                          # 33 passed, 3 skipped (the skips need real HSMS)
 simulator validate config/profile.generic.yaml
 simulator run config/profile.generic.yaml --adapter fake      # REST on http://127.0.0.1:8080/docs
@@ -29,8 +29,16 @@ simulator run config/profile.generic.yaml --adapter fake      # REST on http://1
 | Message history, `expect` / `expect_no`, violations, JSON logs | done |
 | REST control plane | done |
 | `FakeAdapter` | done |
-| **`SecsgemAdapter`** | **skeleton -> Step 0 Spike** |
+| `adapters/safe_server_connection.py` | done (replaces secsgem's buggy passive server connection; see spike/README.md) |
+| `secs2_codec.py` | done (own SECS-II binary codec, cross-checked against secsgem) |
+| **`SecsgemAdapter`** | **skeleton; Spike DONE on the sandbox (spike/README.md) -> next: implement it** |
 | Not implemented (MVP scope) | S1F23 ok; S6F15/F19, S5F5/F7, S2F49, S7 (Recipe), Trace, Spool, GEM300, Active mode |
+
+## Step 0 Spike
+
+Done in the sandbox (Python 3.9.25 + secsgem 0.3.0). Run it on your machine: `python3 spike/spike_secsgem.py`
+and paste the table into `spike/README.md`. Key result: secsgem is used as **HSMS transport only**, with our own
+connection class, protocol subclass (interception + hooks) and SECS-II codec.
 
 ## Layout
 

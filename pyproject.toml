@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "secs-equipment-simulator"
 version = "0.1.0"
 description = "SECS/GEM equipment simulator for EAP development (MVP, v1.5 design)"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = [
   "pyyaml>=6",
   "pydantic>=2",
