@@ -1,0 +1,65 @@
+# Minimal virtual tool (design doc v1.5 §8). 
+# NOTE: unlike the YAML snippet in the v1.5 doc, predefined_reports / predefined_links are
+# TOP-LEVEL keys here (the doc's snippet mixed list items and keys, which is invalid YAML).
+schema_version: 1
+
+equipment:
+  mdln: "SIM-ETCH-01"
+  softrev: "0.1.0"
+  device_id: 1
+
+hsms:
+  bind: 127.0.0.1          # default: local only
+  port: 15000              # non-standard port on purpose
+  mode: passive
+  timers: { t3: 45, t5: 10, t6: 5, t7: 10, t8: 5 }
+  linktest_interval: 30
+
+gem:
+  initial_control_state: on_line_remote    # offline | on_line_local | on_line_remote
+  allow_dynamic_report: true
+
+variables:
+  sv:
+    - { id: 1,   name: Clock,           type: A,  source: clock }
+    - { id: 100, name: ControlState,    type: U1, source: control_state }
+    - { id: 103, name: ProcessState,    type: U1, source: processing_state }
+    - { id: 101, name: ChamberTemp,     type: F4, units: degC,  idle: 25.0 }
+    - { id: 102, name: ChamberPressure, type: F4, units: mTorr, idle: 760.0 }
+  dv:
+    - { id: 201, name: LotID, type: A }
+    - { id: 202, name: PPID,  type: A }
+  ec:
+    - { id: 301, name: ChamberTempHighLimit, type: F4, units: degC, min: 0, max: 500,  default: 250.0 }
+    - { id: 302, name: ProcessTimeout,       type: U2, units: s,    min: 1, max: 3600, default: 600 }
+
+events:
+  - { id: 1001, name: ProcessStarted }
+  - { id: 1002, name: ProcessCompleted }
+  - { id: 1003, name: ProcessStateChange }
+  - { id: 1010, name: ControlStateChange }
+
+predefined_reports: []
+predefined_links: []
+
+alarms:
+  - { id: 5001, text: "Chamber Pressure High", category: 6, enabled: true }
+  - { id: 5002, text: "Chamber Temp High",     category: 6, enabled: true }
+
+commands:
+  - name: START
+    params:
+      - { name: LotID, type: A, required: true }
+      - { name: PPID,  type: A, required: true }
+    allowed_control_states: [on_line_remote]
+    ack: async
+  - name: STOP
+    params: []
+    allowed_control_states: [on_line_remote]
+
+process_behavior:
+  duration: 10s
+  tick: 0.5s
+  temp_target: 200.0
+  complete_event: ProcessCompleted
+  abort_on_disconnect: true
